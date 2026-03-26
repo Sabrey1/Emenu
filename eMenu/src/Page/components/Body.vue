@@ -60,11 +60,9 @@
 			<div class="absolute inset-0 bg-black/40" @click="closeModal"></div>
 			<div class="relative bg-white rounded-lg shadow-xl w-full max-w-2xl z-10 overflow-hidden">
 				<button @click="closeModal" class="absolute right-3 top-3 bg-white border border-gray-200 rounded-full w-8 h-8 flex items-center justify-center text-red-500">✕</button>
-				<div class="p-6">
-					<div class="mb-4">
-						<img :src="selectedItem.image" :alt="selectedItem.title" class="w-full h-64 object-contain bg-white" />
-					</div>
-					<div>
+				<div>
+					<img :src="selectedItem.image" :alt="selectedItem.title" class="w-full h-72 md:h-96 object-cover bg-white" />
+					<div class="p-6">
 						<div class="text-pink-500 font-bold text-lg mb-2">${{ selectedItem.price }} </div>
 						<div class="text-xs text-gray-400 mb-2">ID: {{ selectedItem.id }}</div>
 						<h3 class="text-2xl font-bold mb-2">{{ selectedItem.title }}</h3>
