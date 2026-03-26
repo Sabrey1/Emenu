@@ -21,8 +21,7 @@
 							<div class="text-xs text-gray-400 mb-2">ID: {{ item.id }}</div>
 							<h3 class="font-semibold text-gray-800 mb-2">{{ item.title }}</h3>
 							<div class="flex items-center justify-between">
-								<div class="text-pink-500 font-bold">${{ item.priceUSD }}</div>
-								<div class="text-gray-400 text-sm">KHR {{ item.priceKHR }}</div>
+								<div class="text-pink-500 font-bold">${{ item.price }}</div>
 							</div>
 						</div>
 					</div>
@@ -48,8 +47,8 @@
 						<div class="text-xs text-gray-400 mb-2">ID: {{ item.id }}</div>
 						<h3 class="font-semibold text-gray-800 mb-2">{{ item.title }}</h3>
 						<div class="flex items-center justify-between">
-							<div class="text-pink-500 font-bold">${{ item.priceUSD }}</div>
-							<div class="text-gray-400 text-sm">KHR {{ item.priceKHR }}</div>
+							<div class="text-pink-500 font-bold">${{ item.price }}</div>
+							 
 						</div>
 					</div>
 				</div>
@@ -57,7 +56,7 @@
 		</div>
 
 		<!-- Modal (single instance) -->
-		<div v-if="selectedItem" class="fixed inset-0 z-50 flex items-start md:items-center justify-center p-4">
+		<div v-if="selectedItem" class="fixed inset-0 z-50 flex items-center justify-center p-4">
 			<div class="absolute inset-0 bg-black/40" @click="closeModal"></div>
 			<div class="relative bg-white rounded-lg shadow-xl w-full max-w-2xl z-10 overflow-hidden">
 				<button @click="closeModal" class="absolute right-3 top-3 bg-white border border-gray-200 rounded-full w-8 h-8 flex items-center justify-center text-red-500">✕</button>
@@ -66,7 +65,7 @@
 						<img :src="selectedItem.image" :alt="selectedItem.title" class="w-full h-64 object-contain bg-white" />
 					</div>
 					<div>
-						<div class="text-pink-500 font-bold text-lg mb-2">${{ selectedItem.priceUSD }} <span class="text-gray-400 text-sm">KHR {{ selectedItem.priceKHR }}</span></div>
+						<div class="text-pink-500 font-bold text-lg mb-2">${{ selectedItem.price }} </div>
 						<div class="text-xs text-gray-400 mb-2">ID: {{ selectedItem.id }}</div>
 						<h3 class="text-2xl font-bold mb-2">{{ selectedItem.title }}</h3>
 						<p class="text-gray-600 mb-4">{{ selectedItem.description || 'No description available.' }}</p>
@@ -114,21 +113,36 @@ const categoryNameById = computed(() => {
 const sectionRef = ref(null)
 
 const selectedItem = ref(null)
+const originalBodyOverflow = ref('')
+const originalBodyPaddingRight = ref('')
+
+function lockBodyScroll() {
+	const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth
+	originalBodyOverflow.value = document.body.style.overflow
+	originalBodyPaddingRight.value = document.body.style.paddingRight
+	document.body.style.overflow = 'hidden'
+	if (scrollbarWidth > 0) {
+		document.body.style.paddingRight = `${scrollbarWidth}px`
+	}
+}
+
+function unlockBodyScroll() {
+	document.body.style.overflow = originalBodyOverflow.value
+	document.body.style.paddingRight = originalBodyPaddingRight.value
+}
 
 function openModal(item) {
 	selectedItem.value = item
-	// lock background scroll
-	document.body.style.overflow = 'hidden'
+	lockBodyScroll()
 }
 
 function closeModal() {
 	selectedItem.value = null
-	document.body.style.overflow = ''
+	unlockBodyScroll()
 }
 
 onUnmounted(() => {
-	// cleanup in case component unmounts while modal open
-	document.body.style.overflow = ''
+	unlockBodyScroll()
 })
 
 // groupedArray: [{ category, items: [...] }]
