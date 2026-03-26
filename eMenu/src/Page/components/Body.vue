@@ -2,8 +2,8 @@
 	<div>
 		<section ref="sectionRef" class="max-w-4xl mx-auto px-6 py-8">
 
-		<!-- When showing ALL, render grouped categories with their own headers -->
-		<div v-if="props.filterCategory === 'ALL'">
+		<!-- When showing ALL (or no category selected), render grouped categories with their own headers -->
+		<div v-if="!props.filterCategory || props.filterCategory === 'ALL'">
 			<div v-for="section in groupedArray" :key="section.category" class="mb-10" :ref="el => setSectionRef(section.category, el)">
 				<div class="flex items-center justify-center mb-4">
 					<div class="flex-1 h-1 bg-gray-200 rounded"></div>
@@ -30,11 +30,11 @@
 			</div>
 		</div>
 
-		<!-- Single category view (default behavior) -->
+		<!-- Single category view (when a category is selected) -->
 		<div v-else>
 			<div class="flex items-center justify-center mb-6">
 				<div class="flex-1 h-1 bg-gray-200 rounded"></div>
-				<h2 class="mx-6 text-center text-gray-700 font-bold tracking-wide">{{ props.filterCategory }}</h2>
+				<h2 class="mx-6 text-center text-gray-700 font-bold tracking-wide">{{ props.filterCategory || 'ALL' }}</h2>
 				<div class="flex-1 h-1 bg-gray-200 rounded"></div>
 			</div>
 
@@ -94,11 +94,21 @@
 
 <script setup>
 import { ref, onUnmounted, computed, watch, onMounted } from 'vue'
+import useCategory from '@/composable/useCategory'
 
 const props = defineProps({
 	items: { type: Array, default: () => [] },
 	filterCategory: { type: String, default: 'MAIN COURSE' },
-	scrollToCategory: { type: String, default: null }
+	scrollToCategory: { type: [String, Object], default: null }
+})
+
+const { getCategory } = useCategory()
+const categories = ref([])
+const categoryNameById = computed(() => {
+	return categories.value.reduce((acc, category) => {
+		acc[category.id] = category.category_name
+		return acc
+	}, {})
 })
 
 const sectionRef = ref(null)
@@ -122,11 +132,25 @@ onUnmounted(() => {
 })
 
 // groupedArray: [{ category, items: [...] }]
+function resolveCategoryName(item) {
+	return (
+		item?.category_name ||
+		item?.category?.category_name ||
+		item?.category?.name ||
+		item?.category?.title ||
+		item?.category ||
+		item?.categoryName ||
+		item?.name_category ||
+		categoryNameById.value[item?.category_id] ||
+		'UNCATEGORIZED'
+	)
+}
+
 const groupedArray = computed(() => {
 	const map = {}
 	const order = []
 	;(props.items || []).forEach(i => {
-		const c = i.category || 'UNCATEGORIZED'
+		const c = resolveCategoryName(i)
 		if (!map[c]) { map[c] = []; order.push(c) }
 		map[c].push(i)
 	})
@@ -146,7 +170,8 @@ watch(() => props.scrollToCategory, (target) => {
 	if (!target) return
 	// only scroll when we're showing ALL sections
 	if (props.filterCategory !== 'ALL') return
-	const el = sectionRefs.value[target]
+	const targetCategory = typeof target === 'string' ? target : target.category_name || target.category || target.name
+	const el = sectionRefs.value[targetCategory]
 	if (el && el.scrollIntoView) {
 		el.scrollIntoView({ behavior: 'smooth', block: 'start' })
 	}
@@ -172,6 +197,9 @@ function scrollToTop() {
 }
 
 onMounted(() => {
+	getCategory().then(data => {
+		categories.value = data || []
+	})
 	window.addEventListener('scroll', onScroll, { passive: true })
 })
 

@@ -24,7 +24,7 @@
                                     @click="selectCategory(c)"
                                     :class="['px-4 py-1 border rounded-full text-sm whitespace-nowrap shadow-sm', selected === c ? 'bg-red-50 border-red-300 text-red-700' : 'bg-white border-red-200 text-red-600 hover:bg-red-50']"
                                 >
-                                    {{ c }}
+                                    {{ c.category_name }}
                                 </button>
             </div>
         </div>
@@ -38,23 +38,19 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 
-const emit = defineEmits(['select'])
+import useCategory from '@/composable/useCategory'
+const { getCategory } = useCategory()
+const categories = ref([])
 
-const categories = ref([
-    'ALL',
-    'MAIN COURSE',
-    'SNACKS',
-    'SALAD AND SEAFOOD',
-    'KHMER FOOD',
-    'Food',
-    'GRILLED',
-    'FRIED',
-    'SOFT DRINKS'
-])
+const emit = defineEmits(['select'])
 
 const cats = ref(null)
 
-onMounted(() => {
+onMounted(async () => {
+
+
+    categories.value = await getCategory()
+
     const el = cats.value
     if (!el) return
 
@@ -121,7 +117,7 @@ onMounted(() => {
     })
 })
 
-const selected = ref('MAIN COURSE')
+const selected = ref('')
 
 function selectCategory(c) {
   selected.value = c
